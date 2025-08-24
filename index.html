@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random 10 Question Quiz with Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      text-align: center;
+      background: #f9f9f9;
+    }
+    #quiz {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #f0f0f0;
+      font-size: 16px;
+    }
+    .answers button:hover {
+      background: #e0e0e0;
+    }
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    #timer {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 15px 0;
+      color: #d9534f;
+    }
+    #nextBtn, #restartBtn {
+      display: none;
+      margin-top: 20px;
+      padding: 10px 15px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      background: #007BFF;
+      color: white;
+      border-radius: 5px;
+    }
+    #nextBtn:hover, #restartBtn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div id="quiz">
+    <div id="timer">Time Left: 60</div>
+    <div id="question-container"></div>
+    <div id="result"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Next Question</button>
+    <button id="restartBtn" onclick="restartQuiz()">Try Again</button>
+  </div>
+
+  <script>
+    const allQuestions = [
+  // HTML
+  { question: "What does HTML stand for?", answers: ["Hyper Text Markup Language", "High Text Machine Language", "Home Tool Markup Language", "Hyperlinks and Text Mark Language"], correct: 0 },
+  { question: "Who is making the Web standards?", answers: ["Mozilla", "Microsoft", "Google", "The World Wide Web Consortium"], correct: 3 },
+  { question: "Choose the correct HTML element for the largest heading:", answers: ["<h6>", "<heading>", "<h1>", "<head>"], correct: 2 },
+  { question: "What is the correct HTML element for inserting a line break?", answers: ["<break>", "<br>", "<lb>", "<newline>"], correct: 1 },
+  { question: "Which HTML element is used to define important text?", answers: ["<i>", "<important>", "<b>", "<strong>"], correct: 3 },
+  { question: "Which HTML element defines navigation links?", answers: ["<nav>", "<navigation>", "<navigate>", "<links>"], correct: 0 },
+  { question: "How can you make a numbered list?", answers: ["<dl>", "<list>", "<ol>", "<ul>"], correct: 2 },
+  { question: "Which HTML attribute specifies an alternate text for an image?", answers: ["title", "alt", "src", "longdesc"], correct: 1 },
+  { question: "What is the correct HTML element for playing video files?", answers: ["<media>", "<video>", "<movie>", "<play>"], correct: 1 },
+  { question: "Which HTML attribute is used to specify that an input field must be filled out?", answers: ["placeholder", "required", "validate", "mandatory"], correct: 1 },
+
+  // CSS
+  { question: "Which language is used for styling web pages?", answers: ["HTML", "JQuery", "CSS", "XML"], correct: 2 },
+  { question: "What does CSS stand for?", answers: ["Creative Style Sheets", "Computer Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets"], correct: 2 },
+  { question: "Which is the correct CSS syntax?", answers: ["body:color=black;", "{body;color:black;}", "body {color: black;}", "{body:color=black;}"], correct: 2 },
+  { question: "Which property is used to change the background color?", answers: ["color", "bgcolor", "background-color", "background"], correct: 2 },
+  { question: "Which CSS property controls the text size?", answers: ["font-style", "text-size", "font-size", "text-style"], correct: 2 },
+  { question: "Which property is used to change the font of an element?", answers: ["font-family", "font-style", "font-variant", "font-weight"], correct: 0 },
+  { question: "How do you make each word in a text start with a capital letter?", answers: ["text-style: capitalize;", "transform: capitalize;", "text-transform: capitalize;", "font-transform: capitalize;"], correct: 2 },
+  { question: "Which property is used for changing the left margin of an element?", answers: ["padding-left", "margin-left", "indent", "spacing-left"], correct: 1 },
+  { question: "How do you select an element with id 'demo'?", answers: [".demo", "#demo", "demo", "*demo"], correct: 1 },
+  { question: "How do you select elements with class name 'test'?", answers: [".test", "#test", "test", "*test"], correct: 0 },
+
+  // JavaScript
+  { question: "Inside which HTML element do we put the JavaScript?", answers: ["<js>", "<script>", "<javascript>", "<scripting>"], correct: 1 },
+  { question: "Which is not a JavaScript framework?", answers: ["Python Script", "JQuery", "Django", "NodeJS"], correct: 2 },
+  { question: "Which company developed JavaScript?", answers: ["Netscape", "Mozilla", "Microsoft", "Sun Microsystems"], correct: 0 },
+  { question: "Which symbol is used for comments in JavaScript?", answers: ["//", "/* */", "#", "<!-- -->"], correct: 0 },
+  { question: "Which method is used to parse JSON in JavaScript?", answers: ["JSON.parse()", "JSON.stringify()", "JSON.convert()", "JSON.toObject()"], correct: 0 },
+  { question: "Which operator is used to assign a value to a variable?", answers: ["*", "=", "-", "+"], correct: 1 },
+  { question: "What is the correct way to write a JavaScript array?", answers: ['var colors = "red", "green", "blue"', 'var colors = (1:"red", 2:"green", 3:"blue")', 'var colors = ["red", "green", "blue"]', 'var colors = {"red", "green", "blue"}'], correct: 2 },
+  { question: "How do you write 'Hello World' in an alert box?", answers: ["msgBox('Hello World');", "alertBox('Hello World');", "msg('Hello World');", "alert('Hello World');"], correct: 3 },
+  { question: "Which event occurs when the user clicks on an HTML element?", answers: ["onmouseclick", "onchange", "onclick", "onmouseover"], correct: 2 },
+  { question: "How do you declare a JavaScript variable?", answers: ["v carName;", "variable carName;", "var carName;", "carName var;"], correct: 2 },
+  { question: "Which operator is used to compare both value and type?", answers: ["==", "===", "=", "!="], correct: 1 },
+  { question: "How do you create a function in JavaScript?", answers: ["function = myFunc()", "function myFunc()", "create myFunc()", "function:myFunc()"], correct: 1 },
+  { question: "How can you detect the client’s browser name?", answers: ["client.navName", "navigator.appName", "browser.name", "window.browser"], correct: 1 },
+  { question: "Which JavaScript method is used to write into an HTML element?", answers: ["document.write()", "document.innerHTML()", "document.getElementById()", "document.getElementById().innerHTML"], correct: 3 },
+  { question: "How do you round the number 7.25 to the nearest integer?", answers: ["Math.rnd(7.25)", "round(7.25)", "Math.round(7.25)", "rnd(7.25)"], correct: 2 },
+  { question: "Which keyword is used to declare a constant in JavaScript?", answers: ["let", "constant", "var", "const"], correct: 3 },
+  { question: "How do you write a conditional statement for executing some code if i is NOT equal to 5?", answers: ["if (i <> 5)", "if (i != 5)", "if i <> 5", "if (i !=== 5)"], correct: 1 },
+  { question: "Which method converts a JSON object into a string?", answers: ["JSON.parse()", "JSON.stringify()", "JSON.objectify()", "JSON.toString()"], correct: 1 },
+  { question: "Which built-in method returns the length of a string?", answers: ["length()", "size()", "index()", "None of the above"], correct: 0 },
+
+  // General web
+  { question: "Which is used for Connect To Database?", answers: ["PHP", "HTML", "JS", "All"], correct: 0 },
+  { question: "Which HTML attribute is used to define inline styles?", answers: ["style", "font", "styles", "class"], correct: 0 },
+  { question: "Which is the correct syntax for referring to an external script?", answers: ["<script src='xxx.js'>", "<script name='xxx.js'>", "<script href='xxx.js'>", "<script file='xxx.js'>"], correct: 0 },
+  { question: "What does SQL stand for?", answers: ["Strong Question Language", "Structured Query Language", "Stylish Question Language", "Statement Question Language"], correct: 1 },
+  { question: "Which symbol is used at the beginning of an id selector in CSS?", answers: [".", "#", "*", "&"], correct: 1 },
+  { question: "Which protocol is used to send web pages?", answers: ["HTTP", "SMTP", "FTP", "SNMP"], correct: 0 },
+  { question: "Which version of HTML introduced semantic elements like <article>, <section>?", answers: ["HTML3", "HTML4", "HTML5", "XHTML"], correct: 2 },
+  { question: "Which company developed CSS?", answers: ["Microsoft", "IBM", "Netscape", "Håkon Wium Lie at CERN"], correct: 3 },
+  { question: "What does API stand for?", answers: ["Application Programming Interface", "Application Protocol Interface", "Advanced Program Integration", "Application Process Instruction"], correct: 0 },
+  { question: "Which attribute specifies the URL of the page the link goes to?", answers: ["src", "href", "link", "url"], correct: 1 }
+];
+
+
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timer = 60;
+    let interval;
+
+    const timerEl = document.getElementById("timer");
+    const questionContainer = document.getElementById("question-container");
+    const resultEl = document.getElementById("result");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function startQuiz() {
+      selectedQuestions = shuffle(allQuestions).slice(0, 10);
+      currentIndex = 0;
+      score = 0;
+      resultEl.textContent = "";
+      restartBtn.style.display = "none";
+
+      timer = 60;
+      timerEl.textContent = "Time Left: " + timer;
+      clearInterval(interval);
+      interval = setInterval(() => {
+        timer--;
+        timerEl.textContent = "Time Left: " + timer;
+        if (timer <= 0) {
+          clearInterval(interval);
+          showFinalResult();
+        }
+      }, 1000);
+
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (currentIndex >= selectedQuestions.length) {
+        clearInterval(interval);
+        showFinalResult();
+        return;
+      }
+
+      const q = selectedQuestions[currentIndex];
+      questionContainer.innerHTML = `
+        <div class="question">${q.question}</div>
+        <div class="answers">
+          ${q.answers.map((a, i) => `<button onclick="checkAnswer(${i})">${escapeHTML(a)}</button>`).join("")}
+        </div>
+      `;
+      nextBtn.style.display = "none";
+    }
+
+    function checkAnswer(i) {
+      const q = selectedQuestions[currentIndex];
+      if (i === q.correct) {
+        score++;
+        resultEl.textContent = "Correct!";
+        resultEl.style.color = "green";
+      } else {
+        resultEl.textContent = "Wrong!";
+        resultEl.style.color = "red";
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      resultEl.textContent = "";
+      showQuestion();
+    }
+
+    function showFinalResult() {
+      questionContainer.innerHTML = "";
+      resultEl.textContent = `Quiz Finished! Your Score: ${score} / ${selectedQuestions.length}`;
+      nextBtn.style.display = "none";
+      restartBtn.style.display = "inline-block";
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    startQuiz();
+  </script>
+</body>
+</html>
